@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>GameBoost | Внутриигровая валюта для всех игр</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;600;700;800&family=Orbitron:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #05050A;
+      font-family: 'Inter', sans-serif;
+      color: #f0f0f0;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Анимированный фон с бликами */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 20%, rgba(80, 0, 255, 0.15), #030308 90%);
+      z-index: -2;
+    }
+
+    .blob {
+      position: fixed;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(0, 255, 255, 0.15) 0%, rgba(255, 0, 200, 0.05) 70%);
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: -1;
+      animation: floatBlob 22s infinite alternate ease-in-out;
+    }
+
+    .blob-1 { top: -20vh; left: -20vw; background: radial-gradient(circle, rgba(0, 200, 255, 0.2), rgba(150, 0, 255, 0.1)); animation-duration: 25s; }
+    .blob-2 { bottom: -30vh; right: -15vw; width: 70vw; height: 70vw; background: radial-gradient(circle, rgba(255, 50, 150, 0.12), rgba(0, 200, 255, 0.05)); animation-duration: 18s; }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(5%, 8%) scale(1.2); }
+    }
+
+    .grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 30px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      backdrop-filter: blur(12px);
+      background: rgba(5, 5, 15, 0.6);
+      border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 800;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #fff, #0ff, #f0f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 2px;
+      animation: textGlow 3s infinite alternate;
+    }
+
+    @keyframes textGlow {
+      0% { filter: drop-shadow(0 0 2px cyan); }
+      100% { filter: drop-shadow(0 0 12px cyan); }
+    }
+
+    .cart-icon {
+      position: relative;
+      cursor: pointer;
+      font-size: 1.8rem;
+      background: rgba(0, 255, 255, 0.15);
+      width: 55px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(0, 255, 255, 0.4);
+    }
+    .cart-icon:hover { transform: scale(1.07); background: rgba(0, 255, 255, 0.3); box-shadow: 0 0 15px cyan; }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ff3366;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: bold;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 70px 0 40px;
+    }
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, #FFF, #0ff, #a0f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: fadeUp 0.9s ease;
+    }
+    .hero p { font-size: 1.2rem; max-width: 700px; margin: 20px auto; color: #ccd6f6; animation: fadeUp 1s ease backwards; }
+    .glow-btn {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      border: none;
+      padding: 14px 35px;
+      font-weight: bold;
+      border-radius: 60px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 12px #0072ff;
+      margin-top: 20px;
+    }
+    .glow-btn:hover { transform: translateY(-3px); box-shadow: 0 0 25px #00a6ff; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Game Tabs */
+    .game-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin: 40px 0 30px;
+    }
+    .game-tab {
+      background: rgba(20, 30, 55, 0.6);
+      backdrop-filter: blur(8px);
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      font-family: 'Orbitron', monospace;
+    }
+    .game-tab i { margin-right: 8px; }
+    .game-tab.active {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      border-color: cyan;
+      box-shadow: 0 0 15px cyan;
+      color: white;
+    }
+    .game-tab:hover { transform: translateY(-3px); background: rgba(0, 255, 255, 0.2); }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 30px;
+      margin: 40px 0;
+    }
+    .currency-card {
+      background: rgba(15, 20, 35, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 32px;
+      padding: 28px 20px;
+      text-align: center;
+      border: 1px solid rgba(0, 255, 255, 0.25);
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .currency-card:hover { transform: translateY(-12px) scale(1.02); border-color: cyan; box-shadow: 0 25px 40px rgba(0, 255, 255, 0.2); }
+    .card-badge {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: #ff3366;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+    .coin-icon { font-size: 3rem; margin-bottom: 15px; }
+    .currency-card h3 { font-size: 1.7rem; font-weight: 800; margin: 12px 0; }
+    .currency-card .price { font-size: 2rem; font-weight: 800; color: #0ff; margin: 15px 0; }
+    .old-price { text-decoration: line-through; font-size: 0.9rem; color: #aaa; margin-left: 8px; }
+    .card-features { list-style: none; margin: 15px 0; font-size: 0.9rem; color: #bbb; }
+    .add-to-cart {
+      background: rgba(0, 255, 255, 0.15);
+      border: 1px solid cyan;
+      padding: 12px;
+      width: 100%;
+      border-radius: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .add-to-cart:hover { background: cyan; color: #030308; box-shadow: 0 0 12px cyan; }
+
+    /* Features & Testimonials */
+    .features { display: flex; flex-wrap: wrap; justify-content: center; gap: 35px; margin: 80px 0; }
+    .feature-item { text-align: center; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 50px; width: 200px; backdrop-filter: blur(5px); }
+    .feature-item i { font-size: 2.5rem; color: #0ff; }
+    .testimonials { background: rgba(0, 20, 40, 0.4); border-radius: 60px; padding: 40px 20px; margin: 60px 0; backdrop-filter: blur(8px); }
+    .test-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; }
+    .test-card { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 28px; max-width: 280px; border-left: 3px solid cyan; }
+    .footer { text-align: center; padding: 30px; border-top: 1px solid rgba(0,255,255,0.2); margin-top: 50px; }
+
+    /* Cart Drawer */
+    .cart-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 200;
+      visibility: hidden; opacity: 0; transition: 0.3s;
+    }
+    .cart-overlay.active { visibility: visible; opacity: 1; }
+    .cart-drawer {
+      position: fixed; top: 0; right: -100%; width: 100%; max-width: 450px; height: 100%;
+      background: #0c0c1ad9; backdrop-filter: blur(20px); z-index: 201; padding: 30px 20px;
+      transition: right 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      display: flex; flex-direction: column; border-left: 2px solid cyan;
+    }
+    .cart-drawer.open { right: 0; }
+    .cart-header { display: flex; justify-content: space-between; font-size: 1.8rem; border-bottom: 1px solid cyan; padding-bottom: 15px; }
+    .cart-items { flex: 1; overflow-y: auto; margin: 20px 0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .cart-item-controls { display: flex; gap: 12px; align-items: center; }
+    .cart-item-controls button { background: none; border: 1px solid cyan; width: 28px; border-radius: 20px; color: cyan; cursor: pointer; }
+    .cart-total { font-size: 1.5rem; font-weight: bold; margin: 20px 0; text-align: right; color: #0ff; }
+    .checkout-btn { background: linear-gradient(90deg, #0ff, #f0f); border: none; padding: 14px; border-radius: 50px; font-weight: bold; cursor: pointer; }
+    .clear-cart { background: rgba(255, 50, 50, 0.2); border: 1px solid #ff5555; margin-bottom: 12px; }
+    .toast-notify {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) scale(0.8);
+      background: #0f212e; backdrop-filter: blur(12px); padding: 12px 25px; border-radius: 60px;
+      color: #0ff; font-weight: bold; z-index: 300; opacity: 0; transition: 0.2s;
+      pointer-events: none; border: 1px solid cyan;
+    }
+    .toast-notify.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    @media (max-width: 800px) { .hero h1 { font-size: 2rem; } .container { padding: 0 20px; } }
+  </style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="grid-overlay"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="logo"><i class="fas fa-gamepad"></i> MULTI<span style="color:#0ff">BOOST</span></div>
+    <div class="cart-icon" id="cartIcon"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cartCount">0</span></div>
+  </div>
+
+  <div class="hero">
+    <h1>МГНОВЕННАЯ ВАЛЮТА <br> ДЛЯ ТОПОВЫХ ИГР</h1>
+    <p>Free Fire • Brawl Stars • Standoff 2 • COD Mobile. Алмазы, гемы, монеты — моментальная доставка в рублях.</p>
+    <button class="glow-btn" id="scrollToGames"><i class="fas fa-store"></i> В МАГАЗИН</button>
+  </div>
+
+  <!-- Game Tabs -->
+  <div class="game-tabs" id="gameTabs">
+    <div class="game-tab active" data-game="ff"><i class="fas fa-fire"></i> Free Fire</div>
+    <div class="game-tab" data-game="bs"><i class="fas fa-star"></i> Brawl Stars</div>
+    <div class="game-tab" data-game="so"><i class="fas fa-skull"></i> Standoff 2</div>
+    <div class="game-tab" data-game="cod"><i class="fas fa-crosshairs"></i> COD Mobile</div>
+  </div>
+
+  <div id="packagesSection">
+    <h2 class="section-title" style="text-align:center; font-size:2rem; margin-bottom:20px;" id="gameTitle">🔥 АЛМАЗЫ FREE FIRE</h2>
+    <div class="cards-grid" id="cardsContainer"></div>
+  </div>
+
+  <div class="features">
+    <div class="feature-item"><i class="fas fa-bolt"></i><h3>Мгновенно</h3><p>Доставка за 5 сек</p></div>
+    <div class="feature-item"><i class="fas fa-ruble-sign"></i><h3>Цены в ₽</h3><p>Без скрытых комиссий</p></div>
+    <div class="feature-item"><i class="fas fa-shield-alt"></i><h3>Безопасно</h3><p>Защита аккаунта</p></div>
+    <div class="feature-item"><i class="fas fa-headset"></i><h3>24/7 Саппорт</h3><p>Всегда онлайн</p></div>
+  </div>
+
+  <div class="testimonials">
+    <h3 style="text-align:center; margin-bottom:25px;">⭐ ИГРОКИ В ВОСТОРГЕ ⭐</h3>
+    <div class="test-grid">
+      <div class="test-card"><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><p>"Купил алмазы в FF и гемы в Brawl — всё пришло моментально. Сайт просто бомба!"</p><b>- GhostPro</b></div>
+      <div class="test-card"><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><p>"Очень красивые анимации и удобно переключать игры. Лучший магазин валюты!"</p><b>- VenomKill</b></div>
+      <div class="test-card"><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><i class="fas fa-star" style="color: gold;"></i><p>"Standoff 2 монеты — дешевле чем везде. Очень доволен, всем советую!"</p><b>- Hunter_SO</b></div>
+    </div>
+  </div>
+  <div class="footer"><p>© 2025 MULTIBOOST — Внутриигровая валюта для всех платформ. Мгновенная выдача.</p><p><i class="fab fa-cc-visa"></i> <i class="fab fa-cc-mastercard"></i> <i class="fab fa-paypal"></i> <i class="fab fa-bitcoin"></i> <i class="fas fa-mobile-alt"></i> СБП</p></div>
+</div>
+
+<!-- Cart Drawer -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header"><span><i class="fas fa-shopping-bag"></i> КОРЗИНА</span><i class="fas fa-times" id="closeCart" style="cursor:pointer;"></i></div>
+  <div class="cart-items" id="cartItemsList"><div style="text-align:center; padding:20px;">Корзина пуста</div></div>
+  <div class="cart-total" id="cartTotal">Итого: 0 ₽</div>
+  <button class="clear-cart add-to-cart" id="clearCartBtn">🗑 Очистить</button>
+  <button class="checkout-btn" id="checkoutBtn">💎 Оформить заказ</button>
+</div>
+<div id="toastMsg" class="toast-notify">✨ Товар добавлен!</div>
+
+<script>
+  // Данные игр и валют
+  const gamesData = {
+    ff: {
+      name: "Free Fire",
+      currency: "Алмазы 💎",
+      titleIcon: "🔥",
+      packages: [
+        { id: "ff_1", name: "500 Алмазов", amount: 500, price: 399, oldPrice: 699, badge: "-43%", icon: "fa-gem", features: ["Мгновенно", "Безопасно", "Подходит для любого ID"] },
+        { id: "ff_2", name: "2100 Алмазов", amount: 2100, price: 1499, oldPrice: 2499, badge: "ХИТ", icon: "fa-rocket", features: ["2100 алмазов", "+ 50 бонус", "Рекомендуем"] },
+        { id: "ff_3", name: "5500 Алмазов", amount: 5500, price: 3599, oldPrice: 5999, badge: "ТОП", icon: "fa-crown", features: ["5500 алмазов", "Эксклюзивный скин", "VIP"] },
+        { id: "ff_4", name: "12500 Алмазов", amount: 12500, price: 7999, oldPrice: 12999, badge: "BEST", icon: "fa-dragon", features: ["12500 алмазов", "+15% бонус", "Приоритет"] }
+      ]
+    },
+    bs: {
+      name: "Brawl Stars",
+      currency: "Гемы 💎",
+      titleIcon: "⭐",
+      packages: [
+        { id: "bs_1", name: "80 Гемов", amount: 80, price: 349, oldPrice: 599, badge: "-42%", icon: "fa-star", features: ["80 гемов", "Моментально", "Безопасно"] },
+        { id: "bs_2", name: "360 Гемов", amount: 360, price: 1399, oldPrice: 2299, badge: "-39%", icon: "fa-gem", features: ["360 гемов", "+ бонус 10 гемов", "Популярный"] },
+        { id: "bs_3", name: "950 Гемов", amount: 950, price: 3299, oldPrice: 5499, badge: "🔥 ТОП", icon: "fa-crown", features: ["950 гемов", "Эксклюзивный скин", "VIP поддержка"] },
+        { id: "bs_4", name: "2100 Гемов", amount: 2100, price: 6999, oldPrice: 10999, badge: "MEGA", icon: "fa-dragon", features: ["2100 гемов", "+200 бонус", "Лучшая цена"] }
+      ]
+    },
+    so: {
+      name: "Standoff 2",
+      currency: "Монеты 🪙",
+      titleIcon: "⚡",
+      packages: [
+        { id: "so_1", name: "500 Монет", amount: 500, price: 299, oldPrice: 499, badge: "-40%", icon: "fa-coins", features: ["500 монет", "Доставка 5 сек", "Низкие цены"] },
+        { id: "so_2", name: "1500 Монет", amount: 1500, price: 799, oldPrice: 1399, badge: "ХИТ", icon: "fa-coins", features: ["1500 монет", "+50 бонус", "Популярно"] },
+        { id: "so_3", name: "4500 Монет", amount: 4500, price: 2199, oldPrice: 3899, badge: "-44%", icon: "fa-gem", features: ["4500 монет", "Случайный кейс", "Выгодно"] },
+        { id: "so_4", name: "10000 Монет", amount: 10000, price: 4599, oldPrice: 7999, badge: "MEGA", icon: "fa-crown", features: ["10000 монет", "+500 бонус", "Приоритет"] }
+      ]
+    },
+    cod: {
+      name: "COD Mobile",
+      currency: "CP очки 🔫",
+      titleIcon: "🎯",
+      packages: [
+        { id: "cod_1", name: "400 CP", amount: 400, price: 449, oldPrice: 699, badge: "-36%", icon: "fa-crosshairs", features: ["400 CP", "Моментально", "Лицензия"] },
+        { id: "cod_2", name: "1200 CP", amount: 1200, price: 1199, oldPrice: 1999, badge: "-40%", icon: "fa-bolt", features: ["1200 CP", "+50 CP", "Рекомендуем"] },
+        { id: "cod_3", name: "3000 CP", amount: 3000, price: 2799, oldPrice: 4899, badge: "ТОП", icon: "fa-crown", features: ["3000 CP", "Скидка 45%", "VIP"] },
+        { id: "cod_4", name: "8000 CP", amount: 8000, price: 6999, oldPrice: 11999, badge: "BEST", icon: "fa-dragon", features: ["8000 CP", "+15% бонус", "Эксклюзив"] }
+      ]
+    }
+  };
+
+  let currentGame = "ff";
+  let cart = []; // { id, gameId, name, amount, price, quantity, gameName }
+
+  // DOM elements
+  const cardsContainer = document.getElementById('cardsContainer');
+  const gameTitleElem = document.getElementById('gameTitle');
+  const cartCountSpan = document.getElementById('cartCount');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const cartOverlay = document.getElementById('cartOverlay');
+  const cartItemsList = document.getElementById('cartItemsList');
+  const cartTotalSpan = document.getElementById('cartTotal');
+  const toastMsg = document.getElementById('toastMsg');
+
+  function showToast(text, isError = false) {
+    toastMsg.innerText = text;
+    toastMsg.style.color = isError ? '#ff8888' : '#0ff';
+    toastMsg.classList.add('show');
+    setTimeout(() => toastMsg.classList.remove('show'), 2000);
+  }
+
+  function updateCartUI() {
+    const totalItems = cart.reduce((sum, i) => sum + i.quantity, 0);
+    cartCountSpan.innerText = totalItems;
+
+    if (cart.length === 0) {
+      cartItemsList.innerHTML = '<div style="text-align:center; padding:20px;">🛒 Корзина пуста</div>';
+      cartTotalSpan.innerText = `Итого: 0 ₽`;
+      return;
+    }
+
+    let html = '';
+    let totalSum = 0;
+    cart.forEach(item => {
+      const itemTotal = item.price * item.quantity;
+      totalSum += itemTotal;
+      html += `
+        <div class="cart-item" data-id="${item.id}">
+          <div class="cart-item-info">
+            <h4>${item.gameName} — ${item.name}</h4>
+            <small>${item.price} ₽ / шт</small>
+          </div>
+          <div class="cart-item-controls">
+            <button class="cart-qty-dec" data-id="${item.id}">-</button>
+            <span>${item.quantity}</span>
+            <button class="cart-qty-inc" data-id="${item.id}">+</button>
+            <button class="cart-remove" data-id="${item.id}" style="background:none; border:none; color:#ff6666;"><i class="fas fa-trash-alt"></i></button>
+          </div>
+        </div>
+      `;
+    });
+    cartItemsList.innerHTML = html;
+    cartTotalSpan.innerText = `Итого: ${totalSum} ₽`;
+
+    document.querySelectorAll('.cart-qty-inc').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.dataset.id;
+        changeQuantity(id, 1);
+      });
+    });
+    document.querySelectorAll('.cart-qty-dec').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.dataset.id;
+        changeQuantity(id, -1);
+      });
+    });
+    document.querySelectorAll('.cart-remove').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.dataset.id;
+        removeFromCart(id);
+      });
+    });
+  }
+
+  function changeQuantity(cartId, delta) {
+    const index = cart.findIndex(i => i.id === cartId);
+    if (index !== -1) {
+      const newQty = cart[index].quantity + delta;
+      if (newQty <= 0) {
+        cart.splice(index, 1);
+        showToast("Товар удалён");
+      } else {
+        cart[index].quantity = newQty;
+      }
+      updateCartUI();
+      saveCartToLocal();
+    }
+  }
+
+  function removeFromCart(cartId) {
+    cart = cart.filter(i => i.id !== cartId);
+    updateCartUI();
+    saveCartToLocal();
+    showToast("Удалено из корзины");
+  }
+
+  function addToCart(product, gameId, gameName) {
+    const cartId = `${gameId}_${product.id}`;
+    const existing = cart.find(item => item.id === cartId);
+    if (existing) {
+      existing.quantity += 1;
+      showToast(`+1 ${product.name} (${gameName})`);
+    } else {
+      cart.push({
+        id: cartId,
+        gameId: gameId,
+        name: product.name,
+        amount: product.amount,
+        price: product.price,
+        quantity: 1,
+        gameName: gameName
+      });
+      showToast(`✅ ${product.name} (${gameName}) добавлен!`);
+    }
+    updateCartUI();
+    saveCartToLocal();
+    const cartIcon = document.getElementById('cartIcon');
+    cartIcon.style.transform = 'scale(1.1)';
+    setTimeout(() => cartIcon.style.transform = '', 200);
+  }
+
+  function clearCart() {
+    if (cart.length === 0) return;
+    cart = [];
+    updateCartUI();
+    saveCartToLocal();
+    showToast("Корзина очищена");
+  }
+
+  function checkout() {
+    if (cart.length === 0) {
+      showToast("Корзина пуста", true);
+      return;
+    }
+    const total = cart.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+    showToast(`💎 ЗАКАЗ ОФОРМЛЕН на сумму ${total} ₽! Валюта придёт мгновенно. 🔥`, false);
+    cart = [];
+    updateCartUI();
+    saveCartToLocal();
+    closeCartDrawer();
+  }
+
+  function saveCartToLocal() { localStorage.setItem('multiGameCart', JSON.stringify(cart)); }
+  function loadCart() {
+    const saved = localStorage.getItem('multiGameCart');
+    if (saved) { try { cart = JSON.parse(saved); updateCartUI(); } catch(e) {} }
+  }
+
+  function renderGamePackages(gameKey) {
+    const game = gamesData[gameKey];
+    if (!game) return;
+    gameTitleElem.innerHTML = `${game.titleIcon} ${game.currency} ${game.name}`;
+    cardsContainer.innerHTML = '';
+    game.packages.forEach(pack => {
+      const card = document.createElement('div');
+      card.className = 'currency-card';
+      card.style.position = 'relative';
+      card.innerHTML = `
+        <div class="card-badge">${pack.badge}</div>
+        <div class="coin-icon"><i class="fas ${pack.icon}"></i></div>
+        <h3>${pack.name}</h3>
+        <div class="price">${pack.price} ₽ <span class="old-price">${pack.oldPrice} ₽</span></div>
+        <ul class="card-features">
+          ${pack.features.map(f => `<li><i class="fas fa-check-circle" style="color:#0ff;"></i> ${f}</li>`).join('')}
+        </ul>
+        <button class="add-to-cart" data-id="${pack.id}"><i class="fas fa-cart-plus"></i> В корзину</button>
+      `;
+      cardsContainer.appendChild(card);
+      const btn = card.querySelector('.add-to-cart');
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addToCart(pack, gameKey, game.name);
+      });
+    });
+
+    // анимация карточек
+    document.querySelectorAll('.currency-card').forEach(c => {
+      c.style.opacity = '0';
+      c.style.transform = 'translateY(30px)';
+      c.style.transition = 'all 0.5s ease';
+      setTimeout(() => { c.style.opacity = '1'; c.style.transform = 'translateY(0)'; }, 50);
+    });
+  }
+
+  // Tab switching with animation
+  const tabs = document.querySelectorAll('.game-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const game = tab.dataset.game;
+      if (currentGame === game) return;
+      currentGame = game;
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      // плавное исчезновение и появление
+      cardsContainer.style.opacity = '0';
+      setTimeout(() => {
+        renderGamePackages(currentGame);
+        cardsContainer.style.opacity = '1';
+      }, 200);
+    });
+  });
+
+  function openCartDrawer() { cartDrawer.classList.add('open'); cartOverlay.classList.add('active'); updateCartUI(); }
+  function closeCartDrawer() { cartDrawer.classList.remove('open'); cartOverlay.classList.remove('active'); }
+
+  document.getElementById('cartIcon').addEventListener('click', openCartDrawer);
+  document.getElementById('closeCart').addEventListener('click', closeCartDrawer);
+  cartOverlay.addEventListener('click', closeCartDrawer);
+  document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+  document.getElementById('checkoutBtn').addEventListener('click', checkout);
+  document.getElementById('scrollToGames').addEventListener('click', () => {
+    document.getElementById('packagesSection').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  renderGamePackages('ff');
+  loadCart();
+  // начальные анимации
+  setTimeout(() => { document.querySelectorAll('.currency-card').forEach(c => { c.style.opacity = '1'; c.style.transform = 'translateY(0)'; }); }, 100);
+</script>
+</body>
+</html>
